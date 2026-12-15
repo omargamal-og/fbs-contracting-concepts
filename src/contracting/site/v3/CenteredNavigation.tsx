@@ -7,8 +7,8 @@ import { useReducedMotion } from '../v2/motion/useReducedMotion'
 import { MEDIA, V3_BASE, type V3Copy } from './content'
 import { Arrow } from './icons'
 import { MegaMenuCard, type MenuCardContent } from './MegaMenuCard'
+import SharedMegaMenu, { type MenuPreviewItem } from './SharedMegaMenu'
 import type { HomepageView, NewsView } from '../v2/content/model'
-import { timing } from './motion'
 import { premiumCopy } from './premiumCopy'
 import { loginPortals } from './navigationReadiness'
 import { v3Brand } from './branding'
@@ -23,6 +23,7 @@ export default function CenteredNavigation({t,data}:{t:V3Copy;data:HomepageView;
  const p=premiumCopy(language),u=upgradeCopy(language),brand=v3Brand(language),ar=language==='ar',labels:Record<Panel,string>={company:ar?'\u0627\u0644\u0634\u0631\u0643\u0629':t.company,projects:ar?'\u0627\u0644\u0645\u0634\u0627\u0631\u064a\u0639':t.projects,approach:ar?'\u0646\u0647\u062c\u0646\u0627':u.approach,connect:ar?'\u062a\u0648\u0627\u0635\u0644':u.connect,governance:ar?'\u062d\u0648\u0643\u0645\u0629 \u0627\u0644\u0634\u0631\u0643\u0627\u062a':u.governance,login:ar?'\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644':p.login}
  const localized=(path:string)=>{const url=new URL(path,window.location.origin);url.searchParams.set('lang',language);return url.pathname+url.search+url.hash}
  const [active,setActive]=useState<Panel|null>(null),[scrolled,setScrolled]=useState(false)
+ const [desktop,setDesktop]=useState(()=>window.matchMedia('(min-width:1100px)').matches)
  const isHomePage=location.pathname.replace(/\/+$/,'')===V3_BASE
  const root=useRef<HTMLElement>(null),panel=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement|null>(null)
  const closing=useRef<gsap.core.Tween|null>(null)
@@ -85,11 +86,29 @@ export default function CenteredNavigation({t,data}:{t:V3Copy;data:HomepageView;
   ],
   connect:connectLinks.map((item,index)=>({title:item.label,note:item.description||'',to:item.to,image:[MEDIA+'hero-01-poster.jpg',MEDIA+'construction-perspective.webp',MEDIA+'hero-03-poster.jpg',MEDIA+'hero-02-poster.jpg'][index]})),
  }
+ const links:Record<Group,MenuDestination[]>={company:companyLinks,projects:projectsLinks,approach:approachLinks,connect:connectLinks,governance:governanceLinks.filter(item=>!item.to.endsWith('#whistleblowing-policy'))}
+ const previewImages:Record<Group,string[]>={
+  company:['construction-perspective.webp','company-collaboration.webp','architectural-detail.webp','construction-background.webp','expertise-groundwork.webp'],
+  projects:['hero-03-poster.jpg','construction-structure.webp','construction-background.webp','architectural-detail.webp'],
+  approach:['expertise-groundwork.webp','hero-02-poster.jpg','construction-structure.webp','company-collaboration.webp','construction-background.webp','hero-01-poster.jpg'],
+  connect:['hero-01-poster.jpg','company-collaboration.webp','construction-perspective.webp','expertise-groundwork.webp'],
+  governance:['company-collaboration.webp','architectural-detail.webp','expertise-groundwork.webp'],
+ }
+ function previewItems(group:Group):MenuPreviewItem[]{
+  const items=links[group].map((item,index)=>{
+   const card=cards[group].find(card=>card.to===item.to)
+   return {label:item.label,to:localized(item.to),image:card?.image||MEDIA+previewImages[group][index%previewImages[group].length],media:card?.media}
+  })
+  // Retain unique destinations from the former image cards (including CMS projects).
+  for(const card of cards[group])if(card.to&&!links[group].some(item=>item.to===card.to))items.push({label:card.title,to:localized(card.to),image:card.image||MEDIA+'construction-structure.webp',media:card.media})
+  return items
+ }
  function close(restore=false,immediate=false){
-  hoverBlocked.current=true;if(hoverRelease.current)clearTimeout(hoverRelease.current);hoverRelease.current=window.setTimeout(()=>{hoverBlocked.current=false},600)
+  if(timer.current)clearTimeout(timer.current)
+  hoverBlocked.current=true;if(hoverRelease.current)clearTimeout(hoverRelease.current);hoverRelease.current=window.setTimeout(()=>{hoverBlocked.current=false},250)
   const finish=()=>{setActive(null);if(restore)requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}))}
   closing.current?.kill()
-  if(panel.current&&!reduced&&!immediate)closing.current=gsap.to(panel.current,{opacity:0,y:-14,duration:0.26,ease:'power2.in',onComplete:finish})
+  if(panel.current&&!reduced&&!immediate)closing.current=gsap.to(panel.current,{opacity:0,y:-3,duration:0.12,ease:'power2.in',onComplete:finish})
   else finish()
  }
  function open(group:Panel,button:HTMLButtonElement,focus=false,hover=false){
@@ -97,26 +116,28 @@ export default function CenteredNavigation({t,data}:{t:V3Copy;data:HomepageView;
   if(timer.current)clearTimeout(timer.current);trigger.current=button;hovered.current=hover;focusNext.current=focus;if(active===group&&focus){panel.current?.querySelector<HTMLElement>('a[href],button')?.focus({preventScroll:true});focusNext.current=false}setActive(group)
  }
  const escape=useEffectEvent((event:globalThis.KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();close(true)}})
+ useEffect(()=>{const query=window.matchMedia('(min-width:1100px)');const sync=()=>setDesktop(query.matches);query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync)},[])
  useEffect(()=>{const sync=()=>setScrolled(window.scrollY>50);sync();window.addEventListener('scroll',sync,{passive:true});return()=>window.removeEventListener('scroll',sync)},[])
  useLayoutEffect(()=>{
   if(!active)return
   const previous=document.body.style.overflow,padding=document.body.style.paddingRight,page=document.querySelector<HTMLElement>('[data-v3-page]'),header=root.current
-  const positionMenu=()=>panel.current?.style.setProperty('--v3-menu-top',`${header?.getBoundingClientRect().bottom??90}px`)
+  const positionMenu=()=>header?.style.setProperty('--v3-menu-top',`${header.getBoundingClientRect().bottom}px`)
   positionMenu();window.addEventListener('resize',positionMenu)
+  if(panel.current)panel.current.scrollTop=0
   const scrollbar=window.innerWidth-document.documentElement.clientWidth
   if(scrollbar)document.body.style.setProperty('padding-right',scrollbar+'px')
   header?.style.setProperty('--v3-scrollbar',scrollbar+'px')
   document.body.style.setProperty('overflow','hidden');if(page)page.setAttribute('inert','')
   if(focusNext.current){requestAnimationFrame(()=>panel.current?.querySelector<HTMLElement>('a[href],button')?.focus({preventScroll:true}));focusNext.current=false}
   document.addEventListener('keydown',escape)
-  return()=>{document.removeEventListener('keydown',escape);window.removeEventListener('resize',positionMenu);document.body.style.setProperty('overflow',previous);document.body.style.setProperty('padding-right',padding);header?.style.removeProperty('--v3-scrollbar');if(page)page.removeAttribute('inert')}
+  return()=>{document.removeEventListener('keydown',escape);window.removeEventListener('resize',positionMenu);document.body.style.setProperty('overflow',previous);document.body.style.setProperty('padding-right',padding);header?.style.removeProperty('--v3-scrollbar');header?.style.removeProperty('--v3-menu-top');if(page)page.removeAttribute('inert')}
  },[active])
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);if(hoverRelease.current)clearTimeout(hoverRelease.current);closing.current?.kill()},[])
  useGSAP(()=>{
   if(!active||reduced)return
-  gsap.fromTo('[data-v3-menu-link]',{opacity:0,y:20},{opacity:1,y:0,duration:0.52,stagger:0.055,ease:timing.ease,delay:0.09})
-  gsap.fromTo('.v3-menu-card,.v3-policy-row,.v3-login-option',{opacity:0,y:18},{opacity:1,y:0,duration:timing.change,stagger:0.06,ease:timing.ease,delay:0.12})
-  gsap.fromTo('.v3-menu-card-visual',{clipPath:'inset(12% 0 0 round 16px)'},{clipPath:'inset(0% 0 0 round 16px)',duration:0.65,ease:timing.ease,delay:0.1})
+  gsap.fromTo(panel.current,{opacity:0.96,y:4},{opacity:1,y:0,duration:0.16,ease:'power2.out'})
+  gsap.fromTo('[data-v3-menu-link]',{opacity:0.8,y:3},{opacity:1,y:0,duration:0.16,stagger:0.01,ease:'power2.out'})
+  gsap.fromTo('.v3-menu-card,.v3-login-option',{opacity:0.9,y:3},{opacity:1,y:0,duration:0.16,stagger:0.01,ease:'power2.out'})
  },{scope:root,dependencies:[active,language,reduced],revertOnUpdate:true})
  function keydown(event:KeyboardEvent<HTMLElement>){
   if(event.key==='Escape'&&active){event.preventDefault();close(true)}
@@ -134,10 +155,10 @@ export default function CenteredNavigation({t,data}:{t:V3Copy;data:HomepageView;
    <nav className="v3-primary-nav" aria-label={t.navigation}>{groups.map(navButton)}</nav>
    <div className="v3-nav-end">{navButton('governance')}{navButton('login')}<button className="v3-language" onClick={switchLanguage} lang={language==='en'?'ar':'en'}>{t.language}</button><button className="v3-mobile-toggle" aria-label={active?t.close:t.menu} aria-expanded={!!active} aria-controls={active?'v3-mega-panel':undefined} onClick={event=>active?close(true):open('company',event.currentTarget,true)}><span/><span/></button></div>
   </div>
-  {active&&<><div className="v3-menu-scrim" aria-hidden="true" onClick={()=>close(true)}/><div className={'v3-menu is-'+active+(active==='login'?' v3-login-menu':'')} id="v3-mega-panel" ref={panel}><button className="v3-panel-close" aria-label={t.close} onClick={()=>close(true)}>{String.fromCharCode(215)}</button>{active==='login'?<><p className="v3-eyebrow">FBS CONTRACTING</p><h2>{labels.login}</h2><p className="v3-login-intro">{ar?'\u0627\u062e\u062a\u0631 \u0645\u0648\u0631\u062f\u0627\u064b \u0644\u0644\u0648\u0638\u0627\u0626\u0641 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0623\u0648 \u0625\u0631\u0634\u0627\u062f\u0627\u062a \u0627\u0644\u0625\u062f\u0627\u0631\u0629.':p.portalNote}</p><div className="v3-login-options">{loginPortals.map(portal=><div className="v3-login-option" key={portal.id}><div><strong>{portal.id==='administration'?(ar?'\u0627\u0644\u0625\u062f\u0627\u0631\u0629':p.administration):portal.id==='suppliers'?(ar?'\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646':p.supplierLogin):ar?'\u0627\u0644\u0648\u0638\u0627\u0626\u0641':t.careers}</strong><span>{portal.id==='administration'?p.adminNote:portal.id==='suppliers'?p.supplierLoginNote:p.portalStatus}</span></div>{portal.publicPath?<Link to={localized(contractingPath(portal.publicPath))} onClick={()=>close(false,true)}>{p.publicCareers}<Arrow/></Link>:null}</div>)}</div></>:<div className={'v3-menu-layout v3-menu-layout-'+active}>
+  {active&&<><div className="v3-menu-scrim" aria-hidden="true" onClick={()=>close(true)}/><div className={'v3-menu is-'+active+(active==='login'?' v3-login-menu':'')} id="v3-mega-panel" ref={panel}><button className="v3-panel-close" aria-label={t.close} onClick={()=>close(true)}>{String.fromCharCode(215)}</button>{active==='login'?<><p className="v3-eyebrow">FBS CONTRACTING</p><h2>{labels.login}</h2><p className="v3-login-intro">{ar?'\u0627\u062e\u062a\u0631 \u0645\u0648\u0631\u062f\u0627\u064b \u0644\u0644\u0648\u0638\u0627\u0626\u0641 \u0623\u0648 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646 \u0623\u0648 \u0625\u0631\u0634\u0627\u062f\u0627\u062a \u0627\u0644\u0625\u062f\u0627\u0631\u0629.':p.portalNote}</p><div className="v3-login-options">{loginPortals.map(portal=><div className="v3-login-option" key={portal.id}><div><strong>{portal.id==='administration'?(ar?'\u0627\u0644\u0625\u062f\u0627\u0631\u0629':p.administration):portal.id==='suppliers'?(ar?'\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0648\u0631\u062f\u064a\u0646':p.supplierLogin):ar?'\u0627\u0644\u0648\u0638\u0627\u0626\u0641':t.careers}</strong><span>{portal.id==='administration'?p.adminNote:portal.id==='suppliers'?p.supplierLoginNote:p.portalStatus}</span></div>{portal.publicPath?<Link to={localized(contractingPath(portal.publicPath))} onClick={()=>close(false,true)}>{p.publicCareers}<Arrow/></Link>:null}</div>)}</div></>:desktop?<SharedMegaMenu key={active+':'+language} title={labels[active]} description={descriptions[active]} items={previewItems(active)} onFollow={()=>close(false,true)}/>:<div className={'v3-menu-layout v3-menu-layout-'+active}>
    <nav className="v3-menu-groups" aria-label={t.navigation}>{panelGroups.map(group=><button key={group} aria-pressed={group===active} onMouseEnter={()=>{if(window.matchMedia('(hover:hover)').matches){closing.current?.kill();setActive(group)}}} onClick={()=>{closing.current?.kill();setActive(group)}}>{labels[group]}</button>)}</nav>
-   <MegaMenuCard variant="feature" card={{...cards[active][0],to:cards[active][0].to?localized(cards[active][0].to):undefined,actionLabel:ar?'\u0627\u0643\u062a\u0634\u0641 \u0627\u0644\u0645\u0632\u064a\u062f':'Discover more'}} onFollow={()=>close(false,true)}/>
    <div className="v3-menu-primary"><p className="v3-eyebrow">FBS CONTRACTING</p><h2>{labels[active]}</h2><p className="v3-menu-description">{descriptions[active]}</p><nav className="v3-menu-links" aria-label={labels[active]}>{(active==='company'?companyLinks:active==='projects'?projectsLinks:active==='approach'?approachLinks:active==='connect'?connectLinks:governanceLinks.filter(item=>!item.to.endsWith('#whistleblowing-policy'))).map(destinationLink)}</nav></div>
+   <MegaMenuCard variant="feature" card={{...cards[active][0],to:cards[active][0].to?localized(cards[active][0].to):undefined,actionLabel:ar?'\u0627\u0643\u062a\u0634\u0641 \u0627\u0644\u0645\u0632\u064a\u062f':'Discover more'}} onFollow={()=>close(false,true)}/>
    <MegaMenuCard variant="spotlight" card={{...cards[active][1],to:cards[active][1].to?localized(cards[active][1].to):undefined}} onFollow={()=>close(false,true)}/>
   </div>}</div></>}
  </header>

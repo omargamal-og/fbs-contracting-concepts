@@ -19,6 +19,7 @@ import './completion.css'
 import './map/map.css'
 import './visual.css'
 import './signature.css'
+import './navigation-redesign.css'
 
 function ProjectPage(){
  const {slug}=useParams(),{language,direction}=useLanguage(),t=copy(language),{content,retry}=useHomepageContent(language)

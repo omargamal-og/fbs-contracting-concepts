@@ -5,7 +5,7 @@ import ContractingLayout from './layouts/ContractingLayout'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 
-import LanguageProvider from './i18n/LanguageProvider'
+import BuildLanguageProvider from './i18n/BuildLanguageProvider'
 import { useLanguage } from './i18n/useLanguage'
 import ContractingThemeProvider from './theme/ContractingThemeProvider'
 import { V3_BASE } from './v3/content'
@@ -38,7 +38,7 @@ function V3LegacyRedirect({ page, anchor }: { page: string; anchor?: string }) {
 
 function ContractingSiteRoutes() {
   return (
-    <LanguageProvider>
+    <BuildLanguageProvider>
     <ContractingThemeProvider>
     <Routes>
       <Route element={<ContractingLayout />}>
@@ -203,7 +203,7 @@ function ContractingSiteRoutes() {
       </Route>
     </Routes>
     </ContractingThemeProvider>
-    </LanguageProvider>
+    </BuildLanguageProvider>
   )
 }
 
