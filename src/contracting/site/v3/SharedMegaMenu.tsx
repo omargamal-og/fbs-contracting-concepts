@@ -48,7 +48,7 @@ export default function SharedMegaMenu({ title, description, items, onFollow }: 
           onClick={onFollow}
         >
           <span className="v3-shared-menu-number" aria-hidden="true" dir="ltr">{String(index + 1).padStart(2, '0')}</span>
-          <span>{item.label}</span>
+          <span className="v3-shared-menu-link-label">{item.label}</span>
           <Arrow />
         </Link>)}
       </nav>

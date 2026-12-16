@@ -1,6 +1,7 @@
-import { Suspense } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Suspense, useMemo } from 'react'
+import { Box, Typography, ThemeProvider, createTheme, useTheme } from '@mui/material'
 import { Outlet } from 'react-router-dom'
+import '../assets/fonts/fbs/fonts.css'
 
 import ContractingNavbar from '../components/navigation/ContractingNavbar'
 
@@ -14,7 +15,26 @@ function ContractingLayout() {
     direction,
     language,
   } = useLanguage()
+  const baseTheme = useTheme()
+  const fontFamily = language === 'ar'
+    ? '"PP Neue Montreal Arabic", system-ui, sans-serif'
+    : '"PP Telegraf", system-ui, sans-serif'
+  // Scope the FBS fonts to build pages, including dialogs rendered in portals.
+  // Preserve the existing RTL field rules and each typography variant's weight.
+  const brandTheme = useMemo(() => createTheme(baseTheme, {
+    typography: {
+      fontFamily,
+      ...Object.fromEntries(
+        ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body1', 'body2', 'subtitle1', 'subtitle2', 'button', 'caption', 'overline']
+          .map(variant => [variant, { fontFamily }]),
+      ),
+    },
+    components: {
+      MuiButton: { styleOverrides: { root: { borderRadius: '6px', fontWeight: 400 } } },
+    },
+  }), [baseTheme, fontFamily])
   return (
+    <ThemeProvider theme={brandTheme}>
     <Box
     data-contracting-site
     dir={direction}
@@ -22,6 +42,10 @@ function ContractingLayout() {
       sx={{
         minHeight: '100vh',
         bgcolor: '#EEF4F6',
+        fontFamily,
+        '& header': { fontFamily: '"PP Neue Montreal Arabic", system-ui, sans-serif' },
+        '& header .MuiButton-root': { fontFamily: 'inherit' },
+        '& h1': { fontWeight: 400 },
         color: '#082F4D',
       }}
     >
@@ -50,6 +74,7 @@ function ContractingLayout() {
 
       <ContractingFooter />
     </Box>
+    </ThemeProvider>
   )
 }
 
