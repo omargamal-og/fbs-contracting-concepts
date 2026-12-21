@@ -66,3 +66,32 @@
  .fbs-v3 .v3-map-pin,.fbs-v3 .v3-map-pin.has-project{font-size:9px;padding:3px 5px;gap:4px}.v3-map-pin .v3-pin-count{height:13px;min-width:13px;font-size:7px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){.v3-map-projects .v3-image{animation:none}.v3-map-cities button{transition:none}}
+
+/* Homepage framing; Three.js and inner-page map styles retain their existing behavior. */
+.v3-home .v3-map-section{padding:48px 0 56px;background:var(--white)}
+.v3-home .v3-map-heading,.v3-home .v3-map-layout{width:var(--v3-home-width);margin-inline:auto}
+.v3-home .v3-map-heading{padding:0;margin-bottom:24px;align-items:end}
+.v3-home .v3-map-heading h2{font-size:clamp(34px,3.3vw,48px);line-height:1.3}
+.v3-home .v3-map-heading>p{font-size:14px;line-height:1.85;max-width:380px}
+.v3-home .v3-map-layout{border-color:var(--mist);border-radius:14px;box-shadow:0 12px 36px rgba(8,47,77,.045)}
+.v3-home .v3-map-scene{height:620px}
+.v3-home .v3-map-information{top:108px;width:280px;padding:20px;box-shadow:0 8px 24px rgba(8,47,77,.08)}
+.v3-home .v3-map-filter{font-size:11px}
+.v3-home .v3-map-filter select{font-size:13px;min-height:40px;border-radius:6px}
+.v3-home .v3-map-projects .v3-image{height:146px;border-radius:6px}
+.v3-home .v3-map-projects article>p{font-size:12px;color:#526B7C}
+.v3-home .v3-map-projects .v3-link{font-size:12px}
+.v3-home .v3-map-project-status{font-size:10px;margin-top:8px}
+.v3-home .v3-map-help{font-size:10px;line-height:1.7}
+@media(max-width:999px){
+ .v3-home .v3-map-information{position:relative;inset:auto;width:auto;padding:20px;box-shadow:none}
+}
+@media(max-width:767px){
+ .v3-home .v3-map-section{padding:36px 0}
+ .v3-home .v3-map-heading h2{font-size:32px}
+ .v3-home .v3-map-heading>p{font-size:13px}
+ .v3-home .v3-map-scene{height:440px}
+ .v3-home .v3-map-information{padding:20px 16px}
+ .v3-home .v3-map-projects .v3-image{height:130px}
+ .v3-home .v3-map-projects article>p{font-size:11px}
+}
