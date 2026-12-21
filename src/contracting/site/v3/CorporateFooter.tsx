@@ -16,7 +16,7 @@ const platforms={
  'facebook.com':{name:'Facebook',color:'#1877F2',path:'M13 22v-8h3l.5-4H13V8c0-1.2.4-2 2-2h1.8V2.4A22 22 0 0 0 14.2 2C10.5 2 9 4 9 7.7V10H6v4h3v8h4Z'},
 } as const
 
-export function CorporateFooter({t,data}:{t:V3Copy;data:HomepageView}) {
+export function CorporateFooter({t,data,home=false}:{t:V3Copy;data:HomepageView;home?:boolean}) {
  const language=data.language,u=upgradeCopy(language),brand=v3Brand(language)
  const local=(path:string)=>{const url=new URL(path,window.location.origin);url.searchParams.set('lang',language);return url.pathname+url.search+url.hash}
  const columns=[
@@ -30,10 +30,10 @@ export function CorporateFooter({t,data}:{t:V3Copy;data:HomepageView}) {
  const seen=new Set<string>(),socials=supplied.flatMap(social=>{
   try{const url=new URL(social.url),host=url.hostname.replace(/^www\./,''),platform=platforms[host as keyof typeof platforms];if(url.protocol!=='https:'||!platform||seen.has(platform.name))return[];seen.add(platform.name);return[{...platform,url:url.href}]}catch{return[]}
  })
- return <footer className="v3-footer"><div className="v3-footer-main">
+ return <footer className={'v3-footer'+(home?' is-home':'')}><div className="v3-footer-main">
   <div className="v3-footer-brand"><Link to={local(V3_BASE)} aria-label={brand.label}><img src={brand.src} alt={brand.label} width={brand.width} height={brand.height} style={{aspectRatio:brand.width+'/'+brand.height}}/></Link><p>{u.footerLine}</p><nav className="v3-footer-socials" aria-label={u.social}>{socials.map(social=><a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.name} style={{'--platform-color':social.color} as React.CSSProperties}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={social.path}/></svg><span>{social.name}</span></a>)}</nav>
    <div className="v3-footer-contact">{contact?.email&&<a dir="ltr" href={'mailto:'+contact.email}>{contact.email}</a>}{contact?.phone&&<a dir="ltr" href={'tel:'+contact.phone.replace(/[^+0-9]/g,'')}>{contact.phone}</a>}{!contact?.email&&!contact?.phone&&<Link to={local(contractingPath('contact'))}>{u.contact}<Arrow/></Link>}</div>
   </div>
   {columns.map(column=><nav className="v3-footer-column" key={column.title} aria-label={column.title}><h2>{column.title}</h2>{column.links.map(([label,path])=><Link key={path} to={path.startsWith(V3_BASE)?local(path):local(contractingPath(path))}>{label}</Link>)}</nav>)}
- </div><div className="v3-footer-bottom"><p>© {new Date().getFullYear()} {brand.label}. {u.rights}</p><a className="v3-link" href="#v3-top">{t.back}<Arrow/></a></div></footer>
+ </div><div className="v3-footer-bottom"><p>© {new Date().getFullYear()} {brand.label}. {u.rights}</p>{home&&<nav aria-label={language==='ar'?'معلومات قانونية':'Legal information'}><Link to={local(V3_BASE+'/governance#privacy-policy')}>{language==='ar'?'سياسة الخصوصية':'Privacy policy'}</Link><Link to={local(V3_BASE+'/governance#code-of-ethics')}>{language==='ar'?'مدونة الأخلاقيات':'Code of ethics'}</Link></nav>}<a className="v3-link" href="#v3-top">{t.back}<Arrow/></a></div></footer>
 }

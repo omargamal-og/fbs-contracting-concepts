@@ -60,3 +60,30 @@
  .v3-footer-contact>a{min-width:0;overflow-wrap:anywhere}
 }
 @media(max-width:767px){.v3-footer-main{gap:20px;padding:28px 20px 20px}.v3-footer-brand>p{font-size:13px}.v3-footer-bottom{padding:12px 20px}}
+
+/* The homepage footer shares destinations with inner pages, with its own composition. */
+.v3-footer.is-home .v3-footer-main{width:var(--v3-home-width);max-width:none;padding:48px 0 36px;grid-template-columns:minmax(220px,1.3fr) repeat(4,minmax(0,1fr));gap:32px}
+.v3-footer.is-home .v3-footer-brand{display:block;grid-column:auto}
+.v3-footer.is-home .v3-footer-brand img{height:44px;max-width:220px}
+.v3-footer.is-home .v3-footer-brand>p{font-size:15px;line-height:1.7;margin-top:16px;max-width:235px}
+.v3-footer.is-home .v3-footer-socials{margin-top:16px;gap:8px}
+.v3-footer.is-home .v3-footer-socials>a{border-radius:6px;min-height:38px;font-size:11px}
+.v3-footer.is-home .v3-footer-contact{margin-top:14px;font-size:13px}
+.v3-footer.is-home .v3-footer-contact>a{min-height:36px;overflow-wrap:anywhere}
+.v3-footer.is-home .v3-footer-column{grid-column:auto}
+.fbs-v3 .v3-footer.is-home .v3-footer-column h2{font-size:15px;font-weight:500;margin-bottom:14px;line-height:1.5}
+.v3-footer.is-home .v3-footer-column>a{font-size:13px;min-height:36px;line-height:1.7}
+.v3-footer.is-home .v3-footer-bottom{width:var(--v3-home-width);max-width:none;border-top:1px solid var(--mist);padding:20px 0;gap:20px;font-size:11px}
+.v3-footer.is-home .v3-footer-bottom nav{gap:20px;font-size:11px}
+.v3-footer.is-home .v3-footer-bottom .v3-link{font-size:11px}
+@media(max-width:1099px){
+ .v3-footer.is-home .v3-footer-main{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+ .v3-footer.is-home .v3-footer-brand{grid-column:1/-1}
+}
+@media(max-width:767px){
+ .v3-footer.is-home .v3-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));padding:32px 0 24px;gap:28px 20px}
+ .v3-footer.is-home .v3-footer-brand>p{max-width:none}
+ .v3-footer.is-home .v3-footer-bottom{align-items:start;gap:12px;padding:16px 0}
+ .v3-footer.is-home .v3-footer-bottom>p{width:100%;line-height:1.8}
+ .v3-footer.is-home .v3-footer-bottom nav{gap:14px;line-height:1.8}
+}
