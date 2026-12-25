@@ -1,59 +1,47 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getPublicHomepage } from '../content/publicContent'
 import { adaptPublishedHomepage } from '../v2/content/loadHomepage'
-import { emptyHomepage, type HomepageView, type NewsView, type ServiceView, type StatisticView } from '../v2/content/model'
+import { emptyHomepage, type HomepageView } from '../v2/content/model'
 import type { SiteLanguage } from '../i18n/types'
-import { developmentProjects } from './developmentProjects'
-import { reviewStatistics } from './reviewStatistics.development'
-import { getConsolidationDemo } from './consolidationDemo.development'
+import { profileProjects } from './profileProjects'
+import { applyProfileContent } from './profileContent'
 import type { MapProject } from './map/model'
-export type V3HomepageView=HomepageView&{reviewStatistics?:StatisticView[];demoNews?:NewsView[];demoServices?:ServiceView[];demoContent?:boolean}
-export type V3Content={data:V3HomepageView;status:'loading'|'ready'|'unavailable'|'error'}
-function demoFallback(language:SiteLanguage,status:'unavailable'|'error'):V3Content{
- const data=emptyHomepage(language),editorial=getConsolidationDemo(language)
- data.projects=developmentProjects(language);data.source='development'
- const demoNews:NewsView[]=editorial.news.map(item=>({id:item.id,slug:item.id,title:item.title,excerpt:item.excerpt,body:item.body,date:null,linkedinUrl:null}))
- const demoServices:ServiceView[]=editorial.services.map(item=>({...item}))
- return {data:{...data,reviewStatistics:reviewStatistics(language),demoNews,demoServices,demoContent:true},status}
+
+export type V3HomepageView = HomepageView
+export type V3Content = {data:V3HomepageView;status:'loading'|'ready'|'unavailable'|'error'}
+function localProfile(language:SiteLanguage,status:V3Content['status']):V3Content {
+ const data=applyProfileContent(emptyHomepage(language),language)
+ data.projects=profileProjects(language)
+ return {data,status}
 }
 export function useHomepageContent(language:SiteLanguage){
  const [revision,setRevision]=useState(0),[loaded,setLoaded]=useState<{key:string;value:V3Content}>()
  const key=language+':'+revision
  useEffect(()=>{
   const controller=new AbortController()
-  const deadline=window.setTimeout(()=>{controller.abort();setLoaded({key,value:demoFallback(language,'error')})},8000)
+  const deadline=window.setTimeout(()=>{controller.abort();setLoaded({key,value:localProfile(language,'error')})},8000)
   async function load():Promise<V3Content>{
-   const review=reviewStatistics(language)
    const result=await getPublicHomepage({language,signal:controller.signal})
-   if(result.status==='ready'){
-    const data=await adaptPublishedHomepage(result.data,language,controller.signal)
-    // Preserve CMS city keys for the V3 city-level map without changing V2's adapter.
-    data.projects=data.projects.map(project=>({...project,cityKey:result.data.projects.find(row=>row.item.id===project.id)?.details.city_key??null}))
-    const publicProjectSlugs=new Set(data.projects.map(project=>project.slug))
-    data.news.sort((a,b)=>(Date.parse(b.date??'')||0)-(Date.parse(a.date??'')||0))
-    const editorial=getConsolidationDemo(language)
-    const demoNews:NewsView[]=editorial.news.map(item=>({id:'demo-'+item.id,slug:item.id,title:item.title,excerpt:item.excerpt,body:item.body,date:null,linkedinUrl:null}))
-    const demoServices:ServiceView[]=data.services.length?[]:editorial.services.map(item=>({...item}))
-    const profileRecords=developmentProjects(language)
-    const bySlug=new Map<string,MapProject>(data.projects.map(project=>[project.slug,project as MapProject]))
-    for(const profile of profileRecords){
-     const current=bySlug.get(profile.slug)
-     if(current){
-      // Enrich a public record with profile-sourced facts when a field is absent;
-      // keep its CMS publication state and all populated approved values intact.
-      bySlug.set(profile.slug,{...profile,...current,category:current.category||profile.category,summary:current.summary||profile.summary,
-       image:current.image||profile.image,period:current.period||profile.period,units:current.units||profile.units,
-       cityKey:current.cityKey||profile.cityKey,published:current.published})
-     }else bySlug.set(profile.slug,profile)
-    }
-    data.projects=[...bySlug.values()]
-    const demoProjects=profileRecords.filter(project=>!publicProjectSlugs.has(project.slug))
-    return {data:{...data,reviewStatistics:review,demoNews,demoServices,demoContent:Boolean(demoNews.length||demoServices.length||demoProjects.length||!data.statistics.length)},status:'ready'}
+   if(result.status!=='ready')return localProfile(language,result.status==='error'?'error':'unavailable')
+   const data=applyProfileContent(await adaptPublishedHomepage(result.data,language,controller.signal),language)
+   const bySlug=new Map<string,MapProject>()
+   for(const profile of profileProjects(language))bySlug.set(profile.slug,profile)
+   for(const project of data.projects){
+    const profile=bySlug.get(project.slug)
+    const cityKey=result.data.projects.find(row=>row.item.id===project.id)?.details.city_key??null
+    // Match by stable slug. CMS publication/media/status stay intact; local evidence is not approval.
+    // City-only profile evidence is never promoted to a precise project coordinate.
+    bySlug.set(project.slug,{...profile,...project,cityKey:profile?.cityKey||cityKey,
+     image:project.image||profile?.image,summary:project.summary||profile?.summary||null,
+     period:profile?profile.period:project.period,units:project.units||profile?.units||null,
+     profileSource:profile?.profileSource,mediaKind:project.image?undefined:profile?.mediaKind})
    }
-   return demoFallback(language,result.status==='error'?'error':'unavailable')
+   data.projects=[...bySlug.values()]
+   data.news.sort((a,b)=>(Date.parse(b.date??'')||0)-(Date.parse(a.date??'')||0))
+   return {data,status:'ready'}
   }
-  void load().then(value=>{if(!controller.signal.aborted)setLoaded({key,value})}).catch(()=>{if(!controller.signal.aborted)setLoaded({key,value:demoFallback(language,'error')})}).finally(()=>window.clearTimeout(deadline))
+  void load().then(value=>{if(!controller.signal.aborted)setLoaded({key,value})}).catch(()=>{if(!controller.signal.aborted)setLoaded({key,value:localProfile(language,'error')})}).finally(()=>window.clearTimeout(deadline))
   return()=>{controller.abort();window.clearTimeout(deadline)}
  },[language,key])
- return {content:loaded?.key===key?loaded.value:{data:emptyHomepage(language),status:'loading'} as V3Content,retry:useCallback(()=>setRevision(v=>v+1),[])}
+ return {content:loaded?.key===key?loaded.value:localProfile(language,'loading'),retry:useCallback(()=>setRevision(value=>value+1),[])}
 }

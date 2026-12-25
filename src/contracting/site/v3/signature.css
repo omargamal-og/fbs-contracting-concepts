@@ -87,3 +87,49 @@
  .v3-footer.is-home .v3-footer-bottom>p{width:100%;line-height:1.8}
  .v3-footer.is-home .v3-footer-bottom nav{gap:14px;line-height:1.8}
 }
+
+/* Contracting signature: only the decorative brand group moves; links stay stationary. */
+.v3-brand-strip{position:relative;isolation:isolate;overflow:hidden;color:var(--white);background:var(--deep);padding:20px 0 18px}
+.v3-brand-strip-media,.v3-brand-strip-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.v3-brand-strip-overlay{z-index:-1;background:linear-gradient(90deg,rgba(8,47,77,.9),rgba(8,47,77,.84))}
+.v3-brand-strip-controls{width:min(1344px,calc(100% - 96px));margin:0 auto 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:10px}
+.v3-brand-strip-controls>span{letter-spacing:.12em;color:var(--light)}
+.fbs-v3 .v3-brand-strip-controls button{display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 12px;border:1px solid rgba(218,228,234,.4);border-radius:20px;background:rgba(8,47,77,.4);font-size:11px;line-height:1.5}
+.v3-brand-strip-controls button>svg{width:14px;height:14px}
+.v3-brand-strip-viewport{overflow:hidden}
+.v3-brand-strip-track{display:flex;width:max-content;animation:v3-content-loop var(--v3-loop-duration,60s) linear infinite;animation-play-state:paused;will-change:transform}
+.v3-brand-strip-track[data-running=true]{animation-play-state:running}
+.v3-brand-strip-group{display:flex;flex:none;align-items:center;gap:48px;min-width:100vw;width:max-content;padding-inline-end:48px}
+.v3-brand-strip-logo{width:170px;height:auto;max-height:95px;object-fit:contain;filter:brightness(0) invert(1);flex:none}
+.v3-brand-strip-copy{width:max-content;min-width:540px;flex:none}
+.v3-brand-strip-copy[lang=ar]{font-family:var(--v3-font-arabic)}
+.v3-brand-strip-copy[lang=en]{font-family:var(--v3-font-latin)}
+.v3-brand-strip-copy>p{font-size:40px;font-weight:400;line-height:1.4;white-space:nowrap}
+.v3-brand-strip-copy>span{display:block;margin-top:10px;font-size:13px;line-height:1.8;color:var(--light);max-width:500px}
+.v3-brand-strip-rule{display:block;flex:none;width:1px;height:74px;background:rgba(185,218,242,.25)}
+.v3-brand-strip-note{width:min(1344px,calc(100% - 96px));margin:20px auto 0!important;font-size:9px;line-height:1.7;color:var(--light)}
+.v3-brand-strip[data-static=true] .v3-brand-strip-track{display:block;width:100%;animation:none;transform:none;will-change:auto}
+.v3-brand-strip[data-static=true] .v3-brand-strip-group{width:min(1344px,calc(100% - 96px));min-width:0;padding:0;margin-inline:auto;display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:32px}
+.v3-brand-strip[data-static=true] .v3-brand-strip-copy{width:auto;min-width:0}
+.v3-brand-strip[data-static=true] .v3-brand-strip-copy>p{font-size:32px;white-space:normal}
+.v3-brand-strip[data-static=true] .v3-brand-strip-rule{display:none}
+.v3-footer-address{font-size:12px;line-height:1.8;max-width:260px}
+.v3-profile-media-note{font-size:12px;line-height:1.8;color:#526B7C;margin:16px 0!important}
+.v3-profile-project-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.v3-profile-project-facts>div{padding:18px;border:1px solid var(--mist);border-radius:8px}
+.v3-profile-project-facts dt{font-size:12px;color:#526B7C;margin-bottom:8px}
+.v3-profile-project-facts dd{font-size:19px;margin:0;line-height:1.6}
+@keyframes v3-content-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--v3-loop-distance,0px)*var(--v3-loop-sign,-1)),0,0)}}
+@media(max-width:767px){
+ .v3-brand-strip{padding:18px 0}
+ .v3-brand-strip-controls,.v3-brand-strip-note{width:calc(100% - 32px)}
+ .v3-brand-strip-group{gap:32px;padding-inline-end:32px}
+ .v3-brand-strip-logo{width:125px}
+ .v3-brand-strip-copy{width:max-content;min-width:360px}
+ .v3-brand-strip-copy>p{font-size:29px}
+ .v3-brand-strip-copy>span{font-size:12px;max-width:340px}
+ .v3-brand-strip[data-static=true] .v3-brand-strip-group{width:calc(100% - 32px);grid-template-columns:minmax(0,1fr);gap:22px}
+ .v3-brand-strip[data-static=true] .v3-brand-strip-copy>p{font-size:28px}
+ .v3-profile-project-facts{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.v3-updates-track,.v3-brand-strip-track{animation:none!important;transform:none!important;will-change:auto}}

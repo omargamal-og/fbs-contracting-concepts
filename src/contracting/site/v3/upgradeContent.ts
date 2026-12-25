@@ -32,7 +32,7 @@ export function upgradeCopy(language: SiteLanguage) {
   engineering:'الهندسة',procurement:'المشتريات',construction:'الإنشاءات',projectManagement:'إدارة المشاريع',chairmanSpeech:'كلمة رئيس مجلس الإدارة',
   whatWeDo:'ماذا نقدم',ourApproach:'نهجنا',howWeDeliver:'كيف ننفذ',capabilityTitle:'قدرات مترابطة',
   supplierRegistration:'تسجيل الموردين',
-  governance:'حوكمة الشركات',governanceIntro:'مركز لمعلومات الشركة حول موضوعات الحوكمة والرقابة والمساءلة.',
+  governance:'الحوكمة المؤسسية',governanceIntro:'معلومات حول السلوك المهني والخصوصية وحماية البيانات، وقنوات التواصل للاستفسار عنها.',
   governanceOverview:'استكشف الموضوعات التي تشكل عادةً إطار الحوكمة والإرشادات المرتبطة بالشركة.',
   governanceTopicGeneral:'نظرة تعريفية على الموضوع ومكانته ضمن إطار الحوكمة.',
   exploreTopic:'استكشف الموضوع',viewCategory:'عرض الفئة',projectMap:'خريطة المشاريع في السعودية',
