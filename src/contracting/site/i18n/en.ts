@@ -66,7 +66,7 @@ export const en: SiteDictionary = {
       imageAlt: 'Jawhart Al-Sahab residential architecture in Riyadh',
       statistics: {
         heading: 'FBS Contracting in numbers',
-        approvalNotice: 'Demo figures from the existing company artwork. Pending official client approval.',
+        approvalNotice: 'Contact our team for further company information.',
         thousand: 'K',
         billion: 'B',
         currencyUnit: 'SAR',
@@ -962,7 +962,7 @@ export const en: SiteDictionary = {
       submitLabel: 'Review Application',
     
       demoNotice:
-        'Demo form only. Applications are not submitted or stored at this stage.',
+        'Online applications are currently unavailable. Your details are not submitted or stored. Contact our team about career opportunities.',
 
       cvHint: 'PDF, DOC or DOCX — Maximum 5 MB',
       invalidCvType: 'Please select a PDF, DOC or DOCX file.',
@@ -1070,7 +1070,7 @@ export const en: SiteDictionary = {
       invalidFileSize: 'The file must not exceed 5 MB.',
     
       demoNotice:
-        'Demo form only. Supplier information is not submitted or stored at this stage.',
+        'Online supplier registration is currently unavailable. Your details are not submitted or stored. Contact our team for supplier enquiries.',
     },
 
     contact: {
@@ -1104,7 +1104,7 @@ export const en: SiteDictionary = {
       requiredError: 'Please complete all required fields.',
     
       demoNotice:
-        'This is a demonstration form. Messages are not submitted or stored at this stage.',
+        'Online messaging is currently unavailable. Your message is not submitted or stored. Please use our phone or email contact details.',
     },
   },
 

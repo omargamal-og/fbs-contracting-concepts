@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { contractingPath } from '../config/site'
 import type { HomepageView } from '../v2/content/model'
+import { BrandSignatureStrip } from './BrandSignatureStrip'
+import { companyProfile } from './profileContent'
 import { v3Brand } from './branding'
 import { type V3Copy, V3_BASE } from './content'
 import { Arrow } from './icons'
@@ -20,19 +22,19 @@ export function CorporateFooter({t,data,home=false}:{t:V3Copy;data:HomepageView;
  const language=data.language,u=upgradeCopy(language),brand=v3Brand(language)
  const local=(path:string)=>{const url=new URL(path,window.location.origin);url.searchParams.set('lang',language);return url.pathname+url.search+url.hash}
  const columns=[
-  {title:u.company,links:[[t.nav.whoWeAre,V3_BASE+'/company#about'],[t.nav.ourTeam,V3_BASE+'/company#leadership'],[t.nav.visionMission,V3_BASE+'/company#vision-mission'],[u.governance,V3_BASE+'/governance'],[t.careers,'careers']]},
+  {title:u.company,links:[[t.nav.whoWeAre,V3_BASE+'/company#about'],[t.nav.ourTeam,V3_BASE+'/company#leadership'],[language==='ar'?'إنجازاتنا':'Achievements',V3_BASE+'/company#achievements'],[t.nav.visionMission,V3_BASE+'/company#vision-mission'],[u.governance,V3_BASE+'/governance'],[t.careers,'careers']]},
   {title:u.whatWeDo,links:[[u.services,V3_BASE+'/what-we-do#services'],[u.capabilities,V3_BASE+'/what-we-do#capabilities'],[u.supplierRegistration,'suppliers']]},
   {title:u.ourApproach,links:[[u.howWeDeliver,V3_BASE+'/approach#delivery'],[t.nav.sustainability,V3_BASE+'/approach#sustainability'],[t.nav.training,'training']]},
-  {title:t.projects,links:[[t.nav.residential,V3_BASE+'/projects#residential'],[t.nav.commercial,V3_BASE+'/projects#commercial'],[t.news,V3_BASE+'/news'],[t.contactLink,'contact']]},
+  {title:t.projects,links:[[t.nav.residential,V3_BASE+'/projects#residential'],[t.nav.commercial,V3_BASE+'/projects#commercial'],[data.news.length?t.news:language==='ar'?'من مشاريعنا':'Project Highlights',V3_BASE+'/news'],[t.contactLink,'contact']]},
  ]
- const published=data.source==='published',contact=published?data.contact:null
+ const contact=data.contact
  const supplied=[{name:'LinkedIn',url:OFFICIAL_LINKEDIN},...(contact?.socials??[])]
  const seen=new Set<string>(),socials=supplied.flatMap(social=>{
   try{const url=new URL(social.url),host=url.hostname.replace(/^www\./,''),platform=platforms[host as keyof typeof platforms];if(url.protocol!=='https:'||!platform||seen.has(platform.name))return[];seen.add(platform.name);return[{...platform,url:url.href}]}catch{return[]}
  })
- return <footer className={'v3-footer'+(home?' is-home':'')}><div className="v3-footer-main">
+ return <footer className={'v3-footer'+(home?' is-home':'')}><BrandSignatureStrip language={language}/><div className="v3-footer-main">
   <div className="v3-footer-brand"><Link to={local(V3_BASE)} aria-label={brand.label}><img src={brand.src} alt={brand.label} width={brand.width} height={brand.height} style={{aspectRatio:brand.width+'/'+brand.height}}/></Link><p>{u.footerLine}</p><nav className="v3-footer-socials" aria-label={u.social}>{socials.map(social=><a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.name} style={{'--platform-color':social.color} as React.CSSProperties}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={social.path}/></svg><span>{social.name}</span></a>)}</nav>
-   <div className="v3-footer-contact">{contact?.email&&<a dir="ltr" href={'mailto:'+contact.email}>{contact.email}</a>}{contact?.phone&&<a dir="ltr" href={'tel:'+contact.phone.replace(/[^+0-9]/g,'')}>{contact.phone}</a>}{!contact?.email&&!contact?.phone&&<Link to={local(contractingPath('contact'))}>{u.contact}<Arrow/></Link>}</div>
+   <div className="v3-footer-contact"><p className="v3-footer-address">{companyProfile.contact.address[language]}</p>{contact?.email&&<a dir="ltr" href={'mailto:'+contact.email}>{contact.email}</a>}{contact?.phone&&<a dir="ltr" href={'tel:'+contact.phone.replace(/[^+0-9]/g,'')}>{contact.phone}</a>}{!contact?.email&&!contact?.phone&&<Link to={local(contractingPath('contact'))}>{u.contact}<Arrow/></Link>}</div>
   </div>
   {columns.map(column=><nav className="v3-footer-column" key={column.title} aria-label={column.title}><h2>{column.title}</h2>{column.links.map(([label,path])=><Link key={path} to={path.startsWith(V3_BASE)?local(path):local(contractingPath(path))}>{label}</Link>)}</nav>)}
  </div><div className="v3-footer-bottom"><p>© {new Date().getFullYear()} {brand.label}. {u.rights}</p>{home&&<nav aria-label={language==='ar'?'معلومات قانونية':'Legal information'}><Link to={local(V3_BASE+'/governance#privacy-policy')}>{language==='ar'?'سياسة الخصوصية':'Privacy policy'}</Link><Link to={local(V3_BASE+'/governance#code-of-ethics')}>{language==='ar'?'مدونة الأخلاقيات':'Code of ethics'}</Link></nav>}<a className="v3-link" href="#v3-top">{t.back}<Arrow/></a></div></footer>

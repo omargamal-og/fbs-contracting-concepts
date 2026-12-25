@@ -1,9 +1,10 @@
 import type { ProjectView } from '../../v2/content/model'
 import cities from '../geography/saudi-cities.json'
+import type { ProfileSource } from '../profileContent'
 
 export { cities }
 export type City = typeof cities[number]
-export type MapProject = ProjectView & { cityKey?: string | null }
+export type MapProject = ProjectView & { cityKey?: string | null; profileSource?: ProfileSource; mediaKind?: 'render' | 'photograph' }
 export type ProjectStatusFilter = 'all' | 'in_progress' | 'completed' | 'upcoming'
 // Only persisted status drives the filter. Planned maps to Upcoming; missing
 // and on-hold projects remain visible under All.

@@ -8,12 +8,12 @@ export type MenuPreviewItem = {
   label: string
   to: string
   image: string
+  caption?: string
   media?: MediaRef
 }
 
-export default function SharedMegaMenu({ title, description, items, onFollow }: {
+export default function SharedMegaMenu({ title, items, onFollow }: {
   title: string
-  description: string
   items: MenuPreviewItem[]
   onFollow: () => void
 }) {
@@ -34,7 +34,6 @@ export default function SharedMegaMenu({ title, description, items, onFollow }: 
   return <div className="v3-shared-menu">
     <div className="v3-shared-menu-heading">
       <h2>{title}</h2>
-      <p>{description}</p>
     </div>
     <div className="v3-shared-menu-body">
       <nav className="v3-shared-menu-links" aria-label={title}>
@@ -64,6 +63,7 @@ export default function SharedMegaMenu({ title, description, items, onFollow }: 
           <V3Image media={item.media} src={item.image} alt="" eager />
         </div>)}
         <span className="v3-shared-menu-gradient" />
+        {items[displayed].caption&&<span className="v3-shared-menu-caption">{items[displayed].caption}</span>}
         <span key={items[displayed].to} className="v3-shared-menu-title">{items[displayed].label}</span>
       </div>
     </div>
